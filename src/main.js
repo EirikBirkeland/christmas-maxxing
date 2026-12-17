@@ -288,11 +288,7 @@ canvas.onpointerup = canvas.onpointercancel = (e) => {
   if (f && f.walk) touch.forward = touch.right = 0
   fingers.delete(e.pointerId)
 }
-if (navigator.maxTouchPoints) {
-  document.querySelector('#help').textContent =
-    'Dra på venstre side for å gå · Dra på høyre side for å se deg rundt'
-  deploy.textContent = 'Åpne vingene'
-}
+if (navigator.maxTouchPoints) deploy.textContent = 'Åpne vingene'
 let simulation = 0
 enterGarden()
 let last = performance.now()

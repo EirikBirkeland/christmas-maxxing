@@ -20,18 +20,15 @@
     canvas {
       display: block;
     }
-    header,
-    footer {
+    header {
       position: fixed;
+      top: 4vh;
+      left: 3vw;
+      pointer-events: none;
       transition: opacity 0.45s;
       text-shadow:
         0 2px 7px #000,
         0 1px 14px #0009;
-    }
-    header {
-      top: 4vh;
-      left: 3vw;
-      pointer-events: none;
     }
     h1 {
       margin: 0;
@@ -42,15 +39,6 @@
       font: 600 10px system-ui;
       letter-spacing: 0.32em;
       color: #ffdc96;
-    }
-    footer {
-      bottom: max(5vh, calc(env(safe-area-inset-bottom) + 32px));
-      width: 100%;
-      padding: 0 4vw;
-      text-align: center;
-      text-wrap: balance;
-      pointer-events: none;
-      font-size: clamp(12px, 0.82vw, 22px);
     }
     #build {
       position: fixed;
@@ -110,7 +98,7 @@
       border-radius: 0 22px 22px 0;
       pointer-events: auto;
     }
-    :is(.airborne, .walk, .tour) :is(aside, header, footer) {
+    :is(.airborne, .walk, .tour) :is(aside, header) {
       opacity: 0;
       pointer-events: none;
     }
@@ -128,9 +116,6 @@
     @media (pointer: coarse) {
       #time span:last-child {
         display: none;
-      }
-      footer {
-        bottom: max(5vh, calc(env(safe-area-inset-bottom) + 62px));
       }
       body:not(.tour, .walk) #spooky {
         position: fixed;
@@ -161,7 +146,6 @@
     }
     .tour #gpu-test:not([hidden]),
     .hunted header,
-    .hunted footer,
     .hunted aside {
       display: none;
     }
@@ -393,21 +377,18 @@
     <button id="gpu-reset">Nullstill</button>
     <input id="gpu-load" type="range" min="0" max="12" value="0" autocomplete="off" />
   </section>
-  <footer id="help">
-    Klikk for å gå · WASD eller piltaster · Se deg rundt med musen · Mellomrom for å hoppe eller sveve · Shift for å løpe · Esc frigjør musen
-  </footer>
   <button id="spooky" type="button" aria-label="Skrekkmodus" aria-pressed="false" title="Skrekkmodus">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M10 2.5A9.7 9.7 0 1 0 21.5 14 8.7 8.7 0 0 1 10 2.5Z" />
       <path d="M17 2l1.1 3.9L22 7l-3.9 1.1L17 12l-1.1-3.9L12 7l3.9-1.1Z" />
     </svg>
   </button>
-  <span id="build">Build 0101</span>
+  <span id="build">Build 0102</span>
   <div id="blackout" hidden></div>
   <section id="ending" hidden>
     <small>JUL PÅ HYTTEN</small>
     <h2>Du er død.</h2>
     <button>Spill igjen · R</button>
   </section>
-  <script src="cottage.js?v=0101"></script>
+  <script src="cottage.js?v=0102"></script>
 </html>

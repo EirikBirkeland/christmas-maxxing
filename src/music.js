@@ -37,7 +37,7 @@ function unlock() {
     engine.connect(filter).connect(pan).connect(gain).connect(context.destination)
     engine.start()
   }
-  if (context.state === 'suspended') context.resume()
+  if (context.state === 'suspended' || context.state === 'interrupted') context.resume()
 }
 export function motor(t, distance, balance, attack = 0) {
   if (!context) return
@@ -62,14 +62,17 @@ export function motor(t, distance, balance, attack = 0) {
   filter.frequency.setTargetAtTime(900 + rev * 3300, now, 0.05)
   pan.pan.setTargetAtTime(Math.max(-0.95, Math.min(0.95, balance)), now, 0.06)
 }
-function silence() {
-  if (ambience) ambience.mute()
+function pauseMusic() {
   revision++
   cancelAnimationFrame(fade)
   for (const track of tracks) {
     track.pause()
     track.volume = 0
   }
+}
+function silence() {
+  pauseMusic()
+  if (ambience) ambience.mute()
   if (gain) {
     gain.gain.cancelScheduledValues(context.currentTime)
     gain.gain.value = 0
@@ -78,6 +81,8 @@ function silence() {
 async function start(force = false) {
   if (!enabled || document.hidden || selected < 0) return
   armSound()
+  // The synthesized soundscape can play while the MP3 is still loading.
+  started = true
   const track = tracks[selected]
   if (!force && !track.paused) return
   const request = ++revision
@@ -85,7 +90,6 @@ async function start(force = false) {
   try {
     await track.play()
     if (request !== revision || track.paused) return
-    started = true
     const volumes = tracks.map((a) => a.volume)
     const begin = performance.now()
     function crossfade(now) {
@@ -103,7 +107,7 @@ async function start(force = false) {
     }
     fade = requestAnimationFrame(crossfade)
   } catch (error) {
-    if (request === revision && error.name !== 'AbortError') silence()
+    if (request === revision && error.name !== 'AbortError') pauseMusic()
   }
 }
 const ordinary = (index) => index === 0 || index === 3 || index === 4
@@ -130,6 +134,8 @@ function toggle() {
   if (enabled) start()
   else silence()
 }
+// Walking and looking with two thumbs can finish without a click.
+document.addEventListener('touchend', () => start(), { passive: true, capture: true })
 document.addEventListener('click', () => start())
 document.addEventListener('keydown', (event) => {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
