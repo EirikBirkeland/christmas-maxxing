@@ -1,3 +1,4 @@
+import { sparseGrid } from './detail.js'
 import { estate } from './estate.js'
 import * as T from 'three'
 import { scene, ground, roadDistance, noise, box, rod, orb, snow, wood, gold, frost, block } from './world.js'
@@ -132,6 +133,7 @@ function roadbed() {
   geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geometry.setIndex(triangles)
   geometry.computeVertexNormals()
+  sparseGrid(geometry, columns - 1, points.length / 3 / columns - 1, 2, 2)
   const surface = new T.Mesh(geometry, crust)
   surface.receiveShadow = true
   scene.add(surface)

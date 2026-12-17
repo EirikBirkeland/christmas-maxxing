@@ -10,6 +10,7 @@ import * as T from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import { floor } from './world.js'
 import { temporal } from './temporal.js'
+import { simpleShadows } from './lamplight.js'
 import { scene, renderer, camera, doors } from './world.js'
 
 // Keep the lights in linear HDR until the final grade. Sample the same depth
@@ -225,7 +226,8 @@ const aa = temporal(pass, target, pixel, frame, graded.texture, camera)
 export function resizeOptics(detail) {
   const { width, height } = renderer.domElement
   pixel.set(1 / width, 1 / height)
-  aa.resize(width, height)
+  aa.resize(width, height, detail)
+  simpleShadows.value = detail === 2
   frame.setSize(width, height)
   graded.setSize(width, height)
   const divisor = [2, 3, 4][detail]

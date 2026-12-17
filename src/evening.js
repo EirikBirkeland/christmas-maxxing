@@ -25,11 +25,11 @@ export function seek(minute, running = false) {
   refresh()
 }
 
-export function advanceEvening(dt, enchanted, snowing) {
+export function advanceEvening(dt, enchanted) {
   if (evening.running && !enchanted && dt > 0) {
     const elapsed = Math.min(midnight - evening.minute, dt * rate)
     evening.minute += elapsed
-    if (snowing) accumulation.value += elapsed / (midnight - afternoon)
+    accumulation.value += elapsed / (midnight - afternoon)
     if (evening.minute >= midnight) evening.running = false
     refresh()
   }
@@ -66,8 +66,8 @@ export function timeControls() {
     toggle.textContent = evening.running
       ? 'Ⅱ  Pause'
       : started && minute < midnight && minute > afternoon
-        ? '▶  Resume'
-        : '▶  Play evening'
+        ? '▶  Fortsett'
+        : '▶  La tiden gå'
     panel.classList.toggle('running', evening.running)
   }
   const changePlayback = () => {

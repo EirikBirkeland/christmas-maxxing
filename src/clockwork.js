@@ -454,7 +454,7 @@ document.addEventListener('visibilitychange', () => {
 
 export function clockwork(t, now) {
   // RequestAnimationFrame time is independent of the cottage's evening,
-  // view shortcuts and capped simulation timestep. Never queue missed calls.
+  // the idle tour and capped simulation timestep. Never queue missed calls.
   if (startedAt === undefined) startedAt = now
   const elapsed = now - startedAt
   const cycle = Math.max(1, Math.round(elapsed / interval))

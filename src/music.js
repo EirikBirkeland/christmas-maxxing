@@ -1,8 +1,6 @@
 import { evening } from './evening.js'
 import { winterSounds } from './ambience.js'
-const button = document.querySelector('#music')
 const names = ['lys-i-snoen', 'baklengs-jul', 'slatten', 'vinterdag', 'stille-sno']
-const titles = ['Lys i snøen', 'Baklengs jul', 'Slåtten ved midnatt', 'Vinterdag', 'Stille snø']
 const tracks = names.map((name) => {
   const audio = new Audio('music/' + name + '.mp3')
   audio.loop = true
@@ -64,10 +62,6 @@ export function motor(t, distance, balance, attack = 0) {
   filter.frequency.setTargetAtTime(900 + rev * 3300, now, 0.05)
   pan.pan.setTargetAtTime(Math.max(-0.95, Math.min(0.95, balance)), now, 0.06)
 }
-function label(text) {
-  button.textContent = text
-  button.setAttribute('aria-pressed', String(enabled && started))
-}
 function silence() {
   if (ambience) ambience.mute()
   revision++
@@ -80,7 +74,6 @@ function silence() {
     gain.gain.cancelScheduledValues(context.currentTime)
     gain.gain.value = 0
   }
-  label('♪ Music off')
 }
 async function start(force = false) {
   if (!enabled || document.hidden || selected < 0) return
@@ -93,7 +86,6 @@ async function start(force = false) {
     await track.play()
     if (request !== revision || track.paused) return
     started = true
-    label('♪ Music on')
     const volumes = tracks.map((a) => a.volume)
     const begin = performance.now()
     function crossfade(now) {
@@ -111,10 +103,7 @@ async function start(force = false) {
     }
     fade = requestAnimationFrame(crossfade)
   } catch (error) {
-    if (request === revision && error.name !== 'AbortError') {
-      silence()
-      label('♪ Play')
-    }
+    if (request === revision && error.name !== 'AbortError') silence()
   }
 }
 const ordinary = (index) => index === 0 || index === 3 || index === 4
@@ -134,7 +123,6 @@ export function score(index) {
     return
   }
   if (index === 2) tracks[index].currentTime = 0
-  button.title = titles[index] + ' · M'
   start(true)
 }
 function toggle() {
@@ -142,10 +130,7 @@ function toggle() {
   if (enabled) start()
   else silence()
 }
-button.onclick = toggle
-document.addEventListener('click', (event) => {
-  if (!event.target.closest('#music,a')) start()
-})
+document.addEventListener('click', () => start())
 document.addEventListener('keydown', (event) => {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
   if (event.code === 'KeyM') toggle()

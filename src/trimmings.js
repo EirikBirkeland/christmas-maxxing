@@ -30,7 +30,7 @@ shoot.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
 shoot.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
 shoot.computeVertexNormals()
 const sparse = []
-for (let vertex = 0; vertex < shoot.attributes.position.count; vertex += 6) {
+for (let vertex = 0; vertex < shoot.attributes.position.count; vertex += 12) {
   sparse.push(vertex, vertex + 1, vertex + 2)
 }
 reindex(shoot, sparse)

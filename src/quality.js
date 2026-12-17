@@ -2,14 +2,17 @@
 // ratio, including in portrait. The first level always keeps full detail.
 const budgets = [3200 * 1800, 2560 * 1440, 1920 * 1080, 1600 * 900, 1280 * 720, 960 * 540, 768 * 432]
 
-export function renderLevels(width, height, deviceScale, maxSize) {
+export function renderLevels(width, height, deviceScale, maxSize, coarse = false) {
   const pixels = width * height
   const native = Math.min(deviceScale, Math.sqrt(11500000 / pixels), maxSize / Math.max(width, height))
   const levels = [{ ratio: native, detail: 0 }]
+  // Small phone displays can already be below 720p at native size. Let
+  // them shed geometry before cutting the number of pixels any further.
+  if (coarse && pixels * native ** 2 <= 1280 * 720 * 1.12) levels.push({ ratio: native, detail: 2 })
   for (const budget of budgets) {
     const ratio = Math.sqrt(budget / pixels)
     if (ratio > native * 0.94) continue
-    const balanced = levels.length === 1 || budget >= 2560 * 1440
+    const balanced = budget >= 2560 * 1440 || (!coarse && levels.length === 1)
     levels.push({ ratio, detail: balanced ? 1 : 2 })
   }
   // Tiny windows can still benefit from simpler meshes and cheaper shading.
@@ -75,7 +78,7 @@ export function frameBudget() {
     } else if ((mean < target * 1.04 || (capped && gpu > 0)) && projected < target * 0.95 && missed < 0.04) {
       healthy += elapsed
       const delay = plenty ? 1600 : 4000
-      if (index > 0 && (!cooldown || plenty) && healthy >= delay) {
+      if (index > 0 && !cooldown && healthy >= delay) {
         next--
         sinceUpgrade = 0
         healthy = 0
@@ -143,7 +146,10 @@ export function adaptiveGraphics(renderer, configure) {
     pixelStep = index > 0 ? (levels[index - 1].ratio / ratio) ** 2 : 1
     // One drawing-buffer change. CSS, control coordinates and the camera's
     // field of view remain independent of the render resolution.
-    renderer.setDrawingBufferSize(width, height, ratio)
+    const canvas = renderer.domElement
+    if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)) {
+      renderer.setDrawingBufferSize(width, height, ratio)
+    }
     configure(detail, ratio / levels[0].ratio)
     timer.reset()
   }
@@ -158,9 +164,10 @@ export function adaptiveGraphics(renderer, configure) {
     canvas.style.width = width + 'px'
     canvas.style.height = height + 'px'
     const budgetPixels = levels ? canvas.width * canvas.height : 1280 * 720
-    const startSmall = levels ? index > 0 : matchMedia('(pointer: coarse)').matches
-    levels = renderLevels(width, height, devicePixelRatio, maxSize)
-    let next = 0
+    const coarse = matchMedia('(pointer: coarse)').matches
+    const startSmall = levels ? index > 0 : coarse
+    levels = renderLevels(width, height, devicePixelRatio, maxSize, coarse)
+    let next = startSmall ? 1 : 0
     if (startSmall) {
       while (next < levels.length - 1 && levels[next].ratio ** 2 * width * height > budgetPixels * 1.12)
         next++

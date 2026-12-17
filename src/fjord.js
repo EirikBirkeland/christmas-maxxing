@@ -1,3 +1,4 @@
+import { sparseGrid } from './detail.js'
 import * as T from 'three'
 import { scene, camera, renderer, noise, sin, cos, PI } from './world.js'
 import { air } from './atmosphere.js'
@@ -46,6 +47,7 @@ for (let index = 0; index < vertices.count; index++) {
   vertices.setXYZ(index, x, altitude(x, z), z)
 }
 hills.computeVertexNormals()
+sparseGrid(hills, 568, 168, 2, 2)
 
 const atmosphere = `
   uniform vec4 sky;
@@ -253,10 +255,15 @@ const reflected = new T.WebGLRenderTarget(960, 540, { type: T.HalfFloatType })
 const mirror = new T.PerspectiveCamera()
 mirror.matrixAutoUpdate = false
 const flip = new T.Matrix4().makeScale(1, -1, 1).setPosition(0, 2 * level, 0)
-const direction = new T.Vector3()
 export function reflectBank() {
-  camera.getWorldDirection(direction)
-  if (direction.z < -0.74 || camera.position.y < level) return
+  // The huge bounding sphere of the distant hills encloses the player.
+  // Skip the whole shore when even the furthest corner ray faces inland.
+  camera.updateWorldMatrix(true, false)
+  const world = camera.matrixWorld.elements
+  const lens = camera.projectionMatrix.elements
+  const forward = -world[10] + Math.abs(world[2] / lens[0]) + Math.abs(world[6] / lens[5])
+  bank.visible = forward > -0.01
+  if (!bank.visible || camera.position.y < level) return
   mirror.projectionMatrix.copy(camera.projectionMatrix)
   mirror.matrix.multiplyMatrices(flip, camera.matrixWorld)
   mirror.matrixWorldNeedsUpdate = true

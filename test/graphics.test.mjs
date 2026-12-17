@@ -91,3 +91,23 @@ test('pitch clamps and switching views cancels any remaining movement', () => {
   glide.cancel()
   assert.deepEqual(glide.advance(0.016, 0.437, -0.109), [0.437, -0.109])
 })
+
+test('phones can use lighter geometry at 720p and still recover native detail', () => {
+  const phone = renderLevels(390, 844, 3, 4096, true)
+  assert.equal(phone[0].detail, 0)
+  const start = phone.find(({ ratio }) => ratio ** 2 * 390 * 844 <= 1280 * 720 * 1.12)
+  assert.equal(start.detail, 2)
+  const small = renderLevels(360, 740, 1, 4096, true)
+  assert.deepEqual(small, [
+    { ratio: 1, detail: 0 },
+    { ratio: 1, detail: 2 },
+  ])
+})
+
+test('a failed upgrade stays backed off even if the lower setting looks cheap', () => {
+  const run = session(1)
+  assert.equal(run(120, 1000 / 60, 3), 0)
+  assert.equal(run(12, 40, 35), 1)
+  assert.equal(run(500, 1000 / 60, 3), 1)
+  assert.equal(run(600, 1000 / 60, 3), 0)
+})

@@ -36,6 +36,7 @@ export function pursuit(cat) {
   const enemy = root.position
   const target = V()
   const end = document.querySelector('#ending')
+  let pausedWoodsman = false
   let map,
     night = false,
     elapsed = 0,
@@ -165,8 +166,14 @@ export function pursuit(cat) {
   return {
     tick,
     toggle,
-    get hunting() {
-      return root.visible || haunting.caught
+    pause(paused) {
+      if (paused) {
+        pausedWoodsman = root.visible
+        root.visible = false
+        motor(0, Infinity, 0)
+      } else {
+        root.visible = pausedWoodsman
+      }
     },
     get caught() {
       return fall > 0 || haunting.caught

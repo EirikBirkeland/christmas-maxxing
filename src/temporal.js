@@ -17,6 +17,8 @@ export function temporal(pass, target, pixel, frame, image, camera) {
   const histories = [target(), target()]
   const previous = new T.Matrix4()
   const reprojection = new T.Matrix4()
+  const sampleOffset = new T.Vector2()
+  let enabled = false
   let tick = 0
   const combine = pass(
     {
@@ -25,13 +27,14 @@ export function temporal(pass, target, pixel, frame, image, camera) {
       depth: frame.depthTexture,
       pixel,
       reprojection,
+      sampleOffset,
       projection: camera.projectionMatrix,
       first: true,
     },
     `
     uniform sampler2D image,history,depth;
     uniform mat4 reprojection,projection;
-    uniform vec2 pixel;
+    uniform vec2 pixel,sampleOffset;
     uniform bool first;
     // Five bilinear taps approximate a bicubic reconstruction. Without this
     // a stationary view gets slightly softer with every sample.
@@ -56,7 +59,9 @@ export function temporal(pass, target, pixel, frame, image, camera) {
       float linear=projection[3][2]/(z+projection[2][2]);
       vec4 oldClip=reprojection*vec4(v*2.-1.,z,1.);
       vec2 uv=.5+.5*oldClip.xy/oldClip.w;
-      vec3 now=texture2D(image,v).rgb;
+      // Both history and output live on the fixed display grid. Only the
+      // newly rendered scene was sampled away from the pixel centre.
+      vec3 now=texture2D(image,v-sampleOffset).rgb;
       if(first || oldClip.w<=0. || any(greaterThan(abs(uv-.5),vec2(.4999)))){
         gl_FragColor=vec4(now,linear);
         return;
@@ -95,18 +100,56 @@ export function temporal(pass, target, pixel, frame, image, camera) {
     }
   `,
   )
+  // At reduced resolution a subpixel shift can span several display pixels.
+  // Smooth across stair steps along the edge, once, with no history buffers.
+  const spatial = pass(
+    { image, pixel },
+    `
+    uniform sampler2D image;
+    uniform vec2 pixel;
+    const vec3 luma=vec3(.299,.587,.114);
+    void main(){
+      vec3 center=texture2D(image,v).rgb;
+      float nw=dot(texture2D(image,v+vec2(-.5,.5)*pixel).rgb,luma);
+      float ne=dot(texture2D(image,v+vec2(.5,.5)*pixel).rgb,luma);
+      float sw=dot(texture2D(image,v+vec2(-.5,-.5)*pixel).rgb,luma);
+      float se=dot(texture2D(image,v+vec2(.5,-.5)*pixel).rgb,luma);
+      float low=min(min(nw,ne),min(sw,se));
+      float high=max(max(nw,ne),max(sw,se));
+      if(high-low<max(.027,high*.115)){
+        gl_FragColor=vec4(center,1.);
+        return;
+      }
+      vec2 tangent=vec2(nw+ne-sw-se,nw+sw-ne-se);
+      float slope=max(abs(tangent.x),abs(tangent.y));
+      vec2 stepUV=pixel*tangent*(.72/(slope+.035));
+      vec3 along=texture2D(image,v-stepUV).rgb+texture2D(image,v+stepUV).rgb;
+      gl_FragColor=vec4(mix(center,.5*along,.58),1.);
+    }
+  `,
+  )
   return {
-    resize(width, height) {
-      for (const buffer of histories) buffer.setSize(width, height)
+    resize(width, height, detail) {
+      enabled = detail === 0
+      for (const buffer of histories) {
+        if (enabled) buffer.setSize(width, height)
+        else buffer.setSize(1, 1)
+      }
       tick = 0
     },
     jitter() {
+      if (!enabled) return
       const [x, y] = pattern[tick % pattern.length]
-      camera.projectionMatrix.elements[8] = (x * pixel.x) / 8
-      camera.projectionMatrix.elements[9] = (y * pixel.y) / 8
+      sampleOffset.set((x * pixel.x) / 16, (y * pixel.y) / 16)
+      camera.projectionMatrix.elements[8] = sampleOffset.x * 2
+      camera.projectionMatrix.elements[9] = sampleOffset.y * 2
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     },
     resolve(draw) {
+      if (!enabled) return draw(spatial, null)
+      // Undo the sampling offset before computing camera motion. This also
+      // keeps it out of gameplay, frustum queries and the next detail level.
+      camera.updateProjectionMatrix()
       reprojection.multiplyMatrices(previous, camera.matrixWorld).multiply(camera.projectionMatrixInverse)
       previous.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       const current = histories[tick % 2]

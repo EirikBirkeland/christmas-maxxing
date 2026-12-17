@@ -86,7 +86,9 @@ export function bakeLampShadows(scene, renderer) {
 
 // Same axes as the six cameras above. Use a small contact bias, then soften
 // the shadow as the surface separates from its blocker.
+export const simpleShadows = { value: false }
 const sampleLamp = `
+uniform bool simpleShadows;
 uniform sampler2D lampDepth;
 float lampVisibility(vec3 ray,int row,float cosine){
   vec3 r=abs(ray);
@@ -109,6 +111,15 @@ float lampVisibility(vec3 ray,int row,float cosine){
   float limit=distanceToFace-(.016+.022*(1.-cosine))*distanceToFace-.014;
   float blocker=texture2D(lampDepth,uv*grid).r;
   float radius=mix(.005,.023,smoothstep(.02,.94,limit-blocker));
+  // The smaller kernel keeps a soft edge on the low-resolution path.
+  if(simpleShadows){
+    vec2 base=vec2(face,float(row));
+    vec2 shift=vec2(.85,.53)*radius*.62;
+    float a=texture2D(lampDepth,clamp(uv+shift,base+.003,base+.997)*grid).r;
+    float b=texture2D(lampDepth,clamp(uv-shift,base+.003,base+.997)*grid).r;
+    vec3 lit=smoothstep(vec3(-.062),vec3(.002),vec3(a,b,blocker)-limit);
+    return .23+.77*dot(lit,vec3(1./3.));
+  }
   float sum=0.;
   vec2 axis=vec2(.957,.29);
   for(int tap=0;tap<8;tap++){
@@ -146,6 +157,7 @@ const lamps = T.ShaderChunk.lights_fragment_begin
   )
 
 export function shadeLamps(shader) {
+  shader.uniforms.simpleShadows = simpleShadows
   shader.uniforms.lampDepth = { value: atlas.texture }
   shader.fragmentShader =
     sampleLamp + shader.fragmentShader.replace('#include <lights_fragment_begin>', lamps)

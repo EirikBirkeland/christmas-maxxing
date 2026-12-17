@@ -53,11 +53,11 @@ export function gpuTest(renderer, pacing) {
     frames = 0
 
   function showLimit() {
-    limitLabel.textContent = pacing.mode === 'auto' ? `FPS limit · Auto up to ${pacing.limit}` : 'FPS limit'
+    limitLabel.textContent = pacing.mode === 'auto' ? `FPS-grense · Opptil ${pacing.limit}` : 'FPS-grense'
   }
   function measure() {
     elapsed = frames = 0
-    rate.textContent = 'Measuring…'
+    rate.textContent = 'Måler…'
     timing.textContent = ''
     showLimit()
   }
@@ -84,7 +84,7 @@ export function gpuTest(renderer, pacing) {
   }
 
   function showMode() {
-    const name = ['Full', 'Balanced', 'Performance'][detail]
+    const name = ['Full kvalitet', 'Balansert', 'Ytelse'][detail]
     mode.textContent = `${canvas.width} × ${canvas.height} · ${name}`
   }
   function configure(nextDetail, nextScale) {
@@ -96,7 +96,7 @@ export function gpuTest(renderer, pacing) {
   function setLoad(value) {
     slider.value = value
     const level = slider.valueAsNumber
-    readout.value = level ? `${level} / ${slider.max}` : 'Off'
+    readout.value = level ? `${level} / ${slider.max}` : 'Av'
     requested = level ? 64 * 2 ** (level - 1) : 0
     if (!requested) iterations = 0
   }
@@ -135,9 +135,9 @@ export function gpuTest(renderer, pacing) {
     showLimit()
     const fps = Math.round((1000 * frames) / elapsed)
     rate.textContent = `${fps} FPS`
-    if (pacing.browserHz) rate.textContent += ` · Browser ${pacing.browserHz} Hz`
-    timing.textContent = `Frame ${(elapsed / frames).toFixed(1)} ms`
-    if (gpu > 0) timing.textContent += ` · GPU ${gpu.toFixed(1)} ms`
+    if (pacing.browserHz) rate.textContent += ` · Nettleser ${pacing.browserHz} Hz`
+    timing.textContent = `Per bilde ${(elapsed / frames).toFixed(1).replace('.', ',')} ms`
+    if (gpu > 0) timing.textContent += ` · GPU ${gpu.toFixed(1).replace('.', ',')} ms`
     elapsed = frames = 0
   }
   function draw() {

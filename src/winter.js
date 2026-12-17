@@ -33,7 +33,8 @@ scene.add(new T.HemisphereLight(0x93bbff, 0x766f93, 0.63))
 const moon = new T.DirectionalLight(0x8ab3ff, 1.02)
 moon.position.set(-16, 23, 12)
 moon.castShadow = true
-moon.shadow.mapSize.set(4096, 4096)
+const shadowSize = matchMedia('(pointer: coarse)').matches ? 2048 : 4096
+moon.shadow.mapSize.set(shadowSize, shadowSize)
 Object.assign(moon.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 80 })
 moon.shadow.normalBias = 0.018
 moon.shadow.bias = -0.00015
@@ -333,7 +334,7 @@ const flakes = new T.BufferGeometry()
 const coords = new Float32Array(16500 * 3)
 for (let i = 0; i < coords.length; i++) coords[i] = range(-18, 18)
 flakes.setAttribute('position', new T.BufferAttribute(coords, 3))
-export const snowfall = new T.Points(
+const snowfall = new T.Points(
   flakes,
   new T.ShaderMaterial({
     transparent: true,

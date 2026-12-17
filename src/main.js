@@ -1,3 +1,4 @@
+import { idleClock } from './idle.js'
 import { cameraGlide } from './glide.js'
 import { verticalJump, trampoline } from './jump.js'
 import { framePacing } from './framePacing.js'
@@ -28,22 +29,22 @@ import {
   finish,
   inGarden,
 } from './world.js'
-import { contactMap, weather, snowfall, snowDetail, updateShadows } from './winter.js'
+import { contactMap, weather, snowDetail, updateShadows } from './winter.js'
 import './house.js'
 import './basement.js'
 import './christmas.js'
-import { crib, flicker, showTrain } from './interior.js'
-import { nativityView } from './nativity.js'
+import { crib, flicker } from './interior.js'
 import './eve.js'
 import './terrace.js'
 import { birds } from './bullfinches.js'
-import { cat, wildlife, stagView } from './wildlife.js'
-import { traffic, cueTraffic } from './road.js'
+import { cat, wildlife } from './wildlife.js'
+import { traffic } from './road.js'
 import { grounds } from './grounds.js'
 import { clockwork } from './clockwork.js'
 import { advanceEvening, timeControls } from './evening.js'
-import { trampolineView, buildTrampoline } from './trampoline.js'
+import { buildTrampoline } from './trampoline.js'
 import { gliderWings } from './gliderWings.js'
+import { cameraTour } from './tour.js'
 buildTrampoline()
 timeControls()
 contactMap()
@@ -76,34 +77,7 @@ function size() {
   camera.updateProjectionMatrix()
 }
 size()
-window.addEventListener('resize', () => {
-  size()
-  if (framedView >= 0) view(framedView)
-})
-const views = [
-  [5.87, 13.44, 0.437, -0.109, 1.73],
-  [16.3, 1.51, 1.41, 0.284],
-  [7.12, -3.58, 1.24, -0.02],
-  [-0.94, 1.2, -1.61, 0.094, 1.48],
-  [1.57, 1.14, 1.26, 0.18],
-  [-0.39, 1.13, -1.91, 0.067, 0.32],
-  [-2.15, -1.37, -0.52, 0.31],
-  [1.38, -1.025, -0.109, -0.056],
-  [7.72, 6.32, 0.22, 0.085, 1.34],
-  [1.55, -2.4, -2.89, 0.22],
-  [3, 31, 3.28, 0.09, 5],
-  [0.18, 32.2, 0.006, -0.04],
-  stagView,
-  [6.62, 4.34, -0.62, 0.15],
-  [-11.4, 3.7, 0.875, 0.16, 1.425],
-  [2.434, 1.28, -1.64, 0.453, 0.443],
-  [-3.09, -0.25, PI / 2, 0.056, 1.76],
-  [-1.12, 5.2, 1.21, 0.46],
-  [-0.47, 2.8, 1.12, 0.18],
-  [8.53, 2.44, -0.055, 0.304, 1.16],
-  nativityView,
-  trampolineView,
-]
+window.addEventListener('resize', size)
 const glide = cameraGlide()
 const jump = verticalJump()
 const wings = gliderWings(scene, camera)
@@ -129,30 +103,24 @@ function jumpView() {
 }
 const keys = new Set()
 let yaw, pitch, feet, upstairs, eyeLevel, baseY
-let framedView = -1
-const pos = camera.position
-function view(i) {
-  if (chase.hunting) return
-  const airborne = jump.bouncing
+// The idle camera has its own route. Never move the player to a tour stop.
+const pos = camera.position.clone()
+function enterGarden() {
   jump.cancel()
-  if (airborne) jumpView()
-  const target = views[i]
-  const [x, z, a, b, height = 1.56] = typeof target === 'function' ? target(camera.aspect) : target
-  framedView = typeof target === 'function' ? i : -1
+  jumpView()
   glide.cancel()
   resetSteps()
-  eyeLevel = height
-  if (i === 5) showTrain()
-  if (i === 14 || i === 18) cueTraffic(simulation)
-  upstairs = i === 4
-  yaw = a
-  pitch = b
-  feet = surface(x, z, upstairs, i === 9)
+  eyeLevel = 1.73
+  upstairs = false
+  yaw = 0.437
+  pitch = -0.109
+  feet = surface(5.87, 13.44, upstairs)
   baseY = feet + eyeLevel
-  pos.set(x, baseY, z)
+  pos.set(5.87, baseY, 13.44)
+  camera.position.copy(pos)
+  camera.rotation.set(-pitch, yaw, 0, 'YXZ')
   keys.clear()
 }
-document.querySelector('#trampoline').onclick = () => view(views.indexOf(trampolineView))
 function move(x, z) {
   if (jump.bouncing && !openSky(x, z)) return
   const below = feet < -1 && insideCellar(x, z)
@@ -182,14 +150,6 @@ function walk(dt) {
   const down = (...codes) => Number(codes.some((code) => keys.has(code)))
   const f = down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown') + touch.forward
   const r = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft') + touch.right
-  if (views[framedView] === stagView) {
-    if (f || r || jump.active || chase.hunting) framedView = -1
-    else {
-      const [x, z, heading] = stagView(camera.aspect)
-      move(x, z)
-      yaw = heading
-    }
-  }
   const speed = jump.gliding
     ? 1.95
     : (feet >= 0 && onStair(pos.x, pos.z)) || onBackSteps(pos.x, pos.z)
@@ -208,10 +168,7 @@ function walk(dt) {
     move(pos.x, pos.z + dz / n)
   }
   if (!jump.active) walkSteps(pos.x - beforeX, pos.z - beforeZ, pos, feet, yaw, dt, simulation)
-  if (f || r) {
-    eyeLevel = 1.56
-    framedView = -1
-  }
+  if (f || r) eyeLevel = 1.56
   const previousBase = baseY
   baseY += (feet + eyeLevel - baseY) * (1 - Math.exp(-dt * 17))
   if (jump.active) {
@@ -250,32 +207,17 @@ const touch = { forward: 0, right: 0 }
 function look(dx, dy, touchscreen = false) {
   if (chase.caught) return
   if (jump.active && dy) jump.look()
-  framedView = -1
   if (!touchscreen) return glide.mouse(dx, dy, pitch)
   glide.cancel()
   yaw -= dx * 0.005
   pitch = Math.max(-1.48, Math.min(1.48, pitch + dy * 0.005))
 }
-function toggle() {
-  snowfall.visible = !snowfall.visible
-  document.querySelector('#snow').textContent = snowfall.visible ? 'Snow on' : 'Snow off'
-}
-const more = document.querySelector('#more')
-const cameras = document.querySelectorAll('nav button:not(#snow,#more)')
-cameras.forEach((button, i) => (button.onclick = () => view(i)))
-more.onclick = () => {
-  const extra = more.getAttribute('aria-pressed') !== 'true'
-  more.setAttribute('aria-pressed', String(extra))
-  more.textContent = extra ? '‹ Back' : 'More ›'
-  cameras.forEach((button, i) => (button.hidden = extra !== i >= 10))
-}
-document.querySelector('#snow').onclick = toggle
 function restart() {
   if (!chase.caught) return
   chase.toggle()
   touch.forward = touch.right = 0
   fingers.clear()
-  view(0)
+  enterGarden()
 }
 document.querySelector('#ending button').onclick = restart
 document.addEventListener('keydown', (e) => {
@@ -294,14 +236,14 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.code === secretKey && !e.ctrlKey && !e.metaKey && !e.altKey) chase.toggle()
   keys.add(e.code)
-  if (/^Digit[0-9]$/.test(e.code)) view(e.code === 'Digit0' ? 9 : Number(e.code.slice(-1)) - 1)
-  if (e.code === 'KeyN') toggle()
   if (e.code === 'Escape') document.body.classList.remove('walk')
 })
 document.addEventListener('keyup', (e) => keys.delete(e.code))
 function releaseInput() {
   keys.clear()
   glide.cancel()
+  fingers.clear()
+  touch.forward = touch.right = 0
 }
 window.addEventListener('blur', releaseInput)
 document.addEventListener('pointerlockchange', () => {
@@ -342,12 +284,37 @@ canvas.onpointerup = canvas.onpointercancel = (e) => {
   fingers.delete(e.pointerId)
 }
 if (navigator.maxTouchPoints) {
-  document.querySelector('#help').textContent = 'Drag left side to walk · Right side to look'
-  deploy.textContent = 'Open wings'
+  document.querySelector('#help').textContent =
+    'Dra på venstre side for å gå · Dra på høyre side for å se deg rundt'
+  deploy.textContent = 'Åpne vingene'
 }
 let simulation = 0
-view(0)
+enterGarden()
 let last = performance.now()
+const idle = idleClock(last)
+const tour = cameraTour((paused) => {
+  chase.pause(paused)
+  if (!paused) {
+    camera.position.copy(pos)
+    camera.rotation.set(-pitch, yaw, 0, 'YXZ')
+  }
+})
+function activity() {
+  idle.activity(performance.now())
+  tour.stop()
+}
+// Capture first, so a key that wakes the tour acts on the player's own view.
+for (const event of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'wheel', 'click']) {
+  document.addEventListener(event, activity, { capture: true, passive: true })
+}
+document.addEventListener(
+  'pointermove',
+  (event) => {
+    if (event.movementX || event.movementY || event.pointerType === 'touch') activity()
+  },
+  true,
+)
+
 document.addEventListener('visibilitychange', () => {
   last = performance.now()
   pacing.reset()
@@ -363,18 +330,28 @@ renderer.setAnimationLoop((now) => {
   const frameMs = now - last
   const dt = Math.max(0, Math.min(0.08, frameMs / 1000))
   const wasBouncing = jump.bouncing
-  if (!chase.caught) walk(dt)
-  chase.tick(dt, feet, jump.height)
+  const idleSeconds = idle.seconds(now, keys.size > 0 || fingers.size > 0 || chase.caught)
+  const touring = idleSeconds >= 0
+  let listenerFloor
+  if (touring) {
+    listenerFloor = tour.show(idleSeconds, mischief.value > 0, simulation, feet)
+    if (mischief.value === 0) cat.pose(simulation, 0, 0, 0, 0, 0)
+  } else {
+    if (!chase.caught) {
+      walk(dt)
+      camera.position.copy(pos)
+    }
+    listenerFloor = feet
+    chase.tick(dt, feet, jump.height)
+  }
   const playing = !chase.caught
   if (playing) simulation += dt
-  advanceEvening(playing ? dt : 0, mischief.value, snowfall.visible)
+  advanceEvening(playing && !touring ? dt : 0, mischief.value)
   const aerialHeight = jump.bouncing ? jump.height : 0
   transform(simulation, dt, aerialHeight)
   const ordinary = mischief.value === 0
   if (crib.visible !== ordinary) {
     crib.visible = ordinary
-    document.body.classList.toggle('hide-crib', !ordinary)
-    if (!ordinary && views[framedView] === nativityView) view(3)
     updateShadows()
   }
   trees(simulation, dt)
@@ -383,7 +360,7 @@ renderer.setAnimationLoop((now) => {
   dryPrints(simulation)
   wildlife(simulation, footstep)
   const cues = clockwork(simulation, now / 1000)
-  cues.cat = chase.catCue
+  cues.cat = touring ? 'hush' : chase.catCue
   if (!wasBouncing && jump.bouncing) cues.spring = 'launch'
   if (
     wasBouncing &&
@@ -391,8 +368,8 @@ renderer.setAnimationLoop((now) => {
     Math.hypot(pos.x - trampoline.x, pos.z - trampoline.z) <= trampoline.mat
   )
     cues.spring = 'landing'
-  cues.inLoft = playing && upstairs && feet === loft
-  soundscape(camera, feet, cues)
+  cues.inLoft = playing && !touring && upstairs && feet === loft
+  soundscape(camera, listenerFloor, cues)
   wings(simulation, dt, jump.gliding && playing, jump.height)
   last = now
   weather(simulation, aerialHeight)

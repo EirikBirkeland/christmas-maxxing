@@ -13,8 +13,9 @@ function firSpray(stride) {
   }
   triangle([0.034, 0, 0], [-0.034, 0, 0], [0, 1, 0], 0.14, 0.51)
   triangle([0, 0, 0.083], [0, 0, -0.083], [0, 1, 0], 0.14, 0.42)
+  const rankStep = stride === 1 ? 1 : 2
   for (const s of [-1, 1]) {
-    for (let rank = 0; rank < 4; rank++) {
+    for (let rank = 0; rank < 4; rank += rankStep) {
       const height = 0.018 + rank * 0.17 + (s + 1) * 0.032
       const width = (1 - height) * s
       const bend = sin(rank * 11 + s) * 0.31
@@ -31,7 +32,7 @@ function firSpray(stride) {
           z = bend * u
         triangle(
           [root, y - 0.026 * stride, z],
-          [root, y + 0.035 * stride, z],
+          [root, y + 0.035 * stride * rankStep, z],
           [root + width * 0.27 + cos(a) * f, y + 0.07 + sin(a) * f * 0.36, z + sin(a) * f],
           0.22 + 0.14 * u,
           0.74 + 0.47 * u + 0.25 * cos(a),
