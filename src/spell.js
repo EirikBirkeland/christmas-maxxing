@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { evening, updateDaylight } from './evening.js'
 
-// Kept off the on-screen controls. No persistent state on reload.
+// The desktop shortcut stays unlisted. No persistent state on reload.
 export const secretKey = 'KeyH'
 export const mischief = { value: 0 }
 export const clock = { value: 0 }
@@ -10,6 +10,7 @@ let phase = 0
 export function switchSpell() {
   active = !active
   document.body.classList.toggle('midnight', active)
+  document.querySelector('#spooky').setAttribute('aria-pressed', String(active))
   document.querySelector('#time').open = false
   return active
 }

@@ -219,6 +219,11 @@ function restart() {
   fingers.clear()
   enterGarden()
 }
+function toggleSpooky() {
+  if (chase.caught) restart()
+  else chase.toggle()
+}
+document.querySelector('#spooky').onclick = toggleSpooky
 document.querySelector('#ending button').onclick = restart
 document.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && !chase.caught && !e.ctrlKey && !e.altKey && !e.metaKey) {
@@ -230,11 +235,11 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.repeat) return
   if (e.target.type === 'range' && e.code.startsWith('Arrow')) return
+  if (e.code === secretKey && !e.ctrlKey && !e.metaKey && !e.altKey) return toggleSpooky()
   if (chase.caught) {
-    if (e.code === 'KeyR' || e.code === secretKey) restart()
+    if (e.code === 'KeyR') restart()
     return
   }
-  if (e.code === secretKey && !e.ctrlKey && !e.metaKey && !e.altKey) chase.toggle()
   keys.add(e.code)
   if (e.code === 'Escape') document.body.classList.remove('walk')
 })

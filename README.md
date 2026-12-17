@@ -66,7 +66,7 @@ Window shadows use the same opening dimensions as the walls, with soft edges tha
 
 The game starts from the repository’s `index.html`. The paths to `cottage.js` and `music/` are relative, so the same files work offline and under a GitHub Pages project URL.
 
-Run `npm ci` and `npm run build` here after source changes. The bundle includes the JPEG textures for local file access. The entry point is `src/main.js`. Dimensions are in metres. The garden faces positive Z and the hill is to the east along positive X. Each successful `npm run build` increments the four-digit **Versjon** number in the lower left corner.
+Run `npm ci` and `npm run build` here after source changes. The bundle includes the JPEG textures for local file access. The entry point is `src/main.js`. Dimensions are in metres. The garden faces positive Z and the hill is to the east along positive X. Each successful `npm run build` increments the four-digit **Build** number in the lower left corner.
 
 To reposition the loft stairs or change the pitch, edit `loftSteps` in [world.js](src/world.js). The stairs climb along X from `start` to `end`. Shortening that distance steepens them. Set `z` for the centre line, `width` for rail spacing and `count` for the number of treads. The opening, runner, balustrade, garlands, floor shading, walking surface and pursuit route follow those dimensions. Check clearance against the separately placed furniture and bedroom walls after large moves. The outside stairs have their own `backSteps` settings.
 
@@ -74,7 +74,7 @@ The furniture is placed separately from the house in [interior.js](src/interior.
 
 ## Alternate Christmas
 
-The game starts in ordinary Christmas mode on every load. Press H once to change the mood, and again to restore it. The binding lives in `src/spell.js` as `secretKey`. Change the keyboard code there and rebuild to rebind it. This shortcut is absent from the on-screen controls.
+The game starts in ordinary Christmas mode on every load. Tap the crescent moon beside the build number on mobile or press **H** on desktop. Tap or press again to return to ordinary Christmas. The binding lives in `src/spell.js` as `secretKey`. Change the keyboard code there and rebuild to rebind it. The keyboard shortcut stays off the screen.
 
 A [slowly turning planet](midnight.jpg) hangs over the roof. In the [garden](references/haunted-garden.jpg), cracks spread through the [snowman’s face](references/haunted-snowman.jpg) and damp stains darken the boards behind the wreaths. Look closely at the wrapping paper under the trees.
 
