@@ -37,7 +37,7 @@ import { nativityView } from './nativity.js'
 import './eve.js'
 import './terrace.js'
 import { birds } from './bullfinches.js'
-import { wildlife } from './wildlife.js'
+import { cat, wildlife, stagView } from './wildlife.js'
 import { traffic, cueTraffic } from './road.js'
 import { grounds } from './grounds.js'
 import { clockwork } from './clockwork.js'
@@ -58,7 +58,7 @@ const transform = enchant(scene)
 traffic(22)
 // Share the chase’s offscreen warm-up pass with the hidden tree meshes.
 const trees = animateTrees()
-const chase = pursuit()
+const chase = pursuit(cat)
 trees(0, 0)
 traffic(0)
 const pacing = framePacing()
@@ -93,7 +93,7 @@ const views = [
   [1.55, -2.4, -2.89, 0.22],
   [3, 31, 3.28, 0.09, 5],
   [0.18, 32.2, 0.006, -0.04],
-  [6.46, 14.75, 2.89, 0.184],
+  stagView,
   [6.62, 4.34, -0.62, 0.15],
   [-11.4, 3.7, 0.875, 0.16, 1.425],
   [2.434, 1.28, -1.64, 0.453, 0.443],
@@ -182,6 +182,14 @@ function walk(dt) {
   const down = (...codes) => Number(codes.some((code) => keys.has(code)))
   const f = down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown') + touch.forward
   const r = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft') + touch.right
+  if (views[framedView] === stagView) {
+    if (f || r || jump.active || chase.hunting) framedView = -1
+    else {
+      const [x, z, heading] = stagView(camera.aspect)
+      move(x, z)
+      yaw = heading
+    }
+  }
   const speed = jump.gliding
     ? 1.95
     : (feet >= 0 && onStair(pos.x, pos.z)) || onBackSteps(pos.x, pos.z)
@@ -375,6 +383,7 @@ renderer.setAnimationLoop((now) => {
   dryPrints(simulation)
   wildlife(simulation, footstep)
   const cues = clockwork(simulation, now / 1000)
+  cues.cat = chase.catCue
   if (!wasBouncing && jump.bouncing) cues.spring = 'launch'
   if (
     wasBouncing &&

@@ -32,6 +32,34 @@ function trampolineSound() {
   })
 }
 
+// A purr breaking into two uneven pitches, then a short, much higher squeal.
+function catSounds() {
+  let throat = 0,
+    phase = 0
+  const growl = sample(2.01, (t, dt) => {
+    throat += 0.083 * (noise() - throat)
+    phase += 2 * PI * dt * (64 + 18 * t + 4 * sin(33 * t) + 13 * throat)
+    const pulse = 0.71 + 0.29 * sin(phase / 3 + sin(9 * t))
+    const voice = sin(phase + 0.63 * sin(phase * 0.496)) + 0.34 * sin(phase * 2.13) + throat
+    return clamp(t * 2) * clamp((2.01 - t) * 5) * pulse * Math.tanh(1.9 * voice)
+  })
+  const shriek = sample(0.46, (t, dt) => {
+    phase += dt * 2 * PI * (370 + 540 * sin(7 * t) + 51 * sin(52 * t) + noise() * 46)
+    const cry = sin(phase + 1.1 * sin(phase * 0.49)) + 0.36 * noise()
+    return clamp(t * 57) * clamp((0.46 - t) * 5) * cry
+  })
+  const impact = sample(0.46, (t) => {
+    const body = sin(2 * PI * (47 * t + 0.68 * (1 - exp(-43 * t))))
+    return clamp(1200 * t) * (body * exp(-11 * t) + 0.76 * noise() * exp(-33 * t))
+  })
+  const bite = sample(0.22, (t) => {
+    const cracks =
+      exp(-130 * t) + 0.79 * exp(-190 * Math.abs(t - 0.027)) + 0.52 * exp(-133 * Math.abs(t - 0.066))
+    return clamp(t * 2100) * (cracks * (noise() + 0.63 * sin(3400 * t)) + 0.38 * sin(630 * t) * exp(-25 * t))
+  })
+  return { purr: growl, growl, shriek, impact, floor: impact, bite }
+}
+
 function footfall(surface) {
   const snow = surface === 'snow',
     stone = surface === 'stone'
@@ -166,6 +194,7 @@ function synthesize() {
     pipes,
     bell: churchBell(),
     trampoline: trampolineSound(),
+    cat: catSounds(),
     engine: motor(),
     scream: wallScream(),
   }
@@ -254,6 +283,11 @@ export function winterSounds(context) {
     latestBell = -30,
     echo = Infinity
   const tolls = new Set()
+  const catVoices = new Set()
+  function hushCat() {
+    for (const voice of catVoices) voice.stop()
+    catVoices.clear()
+  }
   function hushBells() {
     for (const source of tolls) source.stop()
     tolls.clear()
@@ -272,10 +306,11 @@ export function winterSounds(context) {
     lastStep = footstep.time
     muted = true
     walls.hush()
+    hushCat()
     hushBells()
   }
 
-  function update(camera, feetY, score, { call, scream, inLoft, spring }) {
+  function update(camera, feetY, score, { call, scream, inLoft, spring, cat }) {
     const now = context.currentTime
     const { x, y, z } = camera.position
     const inside = insideCellar(x, z)
@@ -291,6 +326,20 @@ export function winterSounds(context) {
     const nearby = outside && score === 0 ? clamp(1 - perch / 6.5) : 0
     const aboveTrees = clamp((y - feetY - 6) / 28)
     if (spring) play(samples.trampoline, bus, 0.078, spring === 'launch' ? 1.1 : 0.85)
+    if (catVoices.size && (score === 0 || cat === 'hush')) hushCat()
+    if (cat && cat !== 'hush') {
+      const rate = cat === 'floor' ? 0.74 : cat === 'purr' ? 0.52 : 1 + noise() * 0.07
+      const volume = { purr: 0.044, growl: 0.093, shriek: 0.102, impact: 0.2, floor: 0.17, bite: 0.18 }
+      const voice = play(
+        samples.cat[cat],
+        bus,
+        volume[cat],
+        rate,
+        cat === 'growl' || cat === 'purr' ? pan(3.012 - x, 1.32 - z) : 0,
+      )
+      catVoices.add(voice)
+      voice.onended = () => catVoices.delete(voice)
+    }
     soften(bus.gain, score === 2 ? 0.32 : 1)
     soften(
       wind.gain,

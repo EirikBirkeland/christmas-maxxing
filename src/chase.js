@@ -3,6 +3,7 @@ import * as T from 'three'
 import { camera, scene, renderer, V } from './world.js'
 import { switchSpell } from './spell.js'
 import { woodsman } from './woodsman.js'
+import { possession } from './possession.js'
 import { paths } from './routes.js'
 import { armSound, score, motor } from './music.js'
 
@@ -27,7 +28,8 @@ function prepareWoodsman(root) {
   buffer.dispose()
 }
 
-export function pursuit() {
+export function pursuit(cat) {
+  const haunting = possession(cat)
   const { root, animate } = woodsman()
   prepareWoodsman(root)
   const markSnow = footsteps(1.26)
@@ -47,6 +49,7 @@ export function pursuit() {
   const sight = new T.Object3D()
   const caughtRotation = new T.Quaternion()
   function toggle() {
+    haunting.reset()
     night = switchSpell()
     if (night) {
       armSound()
@@ -100,15 +103,30 @@ export function pursuit() {
       T.MathUtils.smoothstep(fall, 0, 0.38),
     )
     camera.rotateZ(-0.12 * lift)
-    if (fall > 0.92 && end.hidden) {
-      score(-1)
-      document.exitPointerLock()
-      end.hidden = false
-      end.querySelector('button').focus()
-    }
+    if (fall > 0.92) gameOver()
+  }
+  function gameOver() {
+    score(-1)
+    if (document.pointerLockElement) document.exitPointerLock()
+    end.hidden = false
+    end.querySelector('button').focus()
   }
   function tick(dt, feet, altitude = 0) {
-    if (!night || document.hidden || !end.hidden) return
+    if (document.hidden || !end.hidden) return
+    const held = haunting.caught
+    if (!fall) haunting.tick(dt, night, feet, altitude)
+    if (!night) return
+    if (haunting.caught) {
+      if (!held) {
+        document.body.classList.add('hunted')
+        if (root.visible) score(1)
+        root.visible = false
+        motor(0, Infinity, 0)
+        dread.value = peril.value = 0
+      }
+      if (haunting.finished) gameOver()
+      return
+    }
     elapsed += dt
     if (!map.prepare() || elapsed < delaySeconds) return
     target.copy(camera.position)
@@ -148,10 +166,13 @@ export function pursuit() {
     tick,
     toggle,
     get hunting() {
-      return root.visible
+      return root.visible || haunting.caught
     },
     get caught() {
-      return fall > 0
+      return fall > 0 || haunting.caught
+    },
+    get catCue() {
+      return fall ? '' : haunting.cue
     },
     atDoor(x, y, z) {
       return root.visible && Math.abs(enemy.y - y) < 1.65 && Math.hypot(enemy.x - x, enemy.z - z) < 1.55

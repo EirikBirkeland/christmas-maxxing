@@ -45,7 +45,7 @@ The high-fidelity edition opens at 20:00 under the northern lights. Press **T** 
 
 Open **Time** to pick Daylight, Dusk or Aurora, or drag the slider to any minute. Selecting a time pauses the evening. Watch the windows light up room by room and listen for the church bells on the hour. Falling snow slowly fills old footprints. The animals and the car keep moving when the clock is paused.
 
-**More** opens eleven additional views. Try **Gate** looking back at the flag and the house, **Fjord** at dusk, or **Dining** after dark. Wait a few seconds for headlights to cross the table. **Stag** faces the clearing where two deer come out to feed. **Teddy** looks through the playhouse window. You can walk away from any view.
+**More** opens eleven additional views. Try **Gate** looking back at the flag and the house, **Fjord** at dusk, or **Dining** after dark. Wait a few seconds for headlights to cross the table. **Stag** follows the deer until you move, look around or jump. Watch for their breath and split hoofprints in the snow. **Teddy** looks through the playhouse window. You can walk away from any view.
 
 **More → Nativity** brings you up to the [carved stable on the mantel](nativity.jpg). Jesus sleeps in the manger between Mary and Joseph. Look for a small gilded cross on the left post.
 
@@ -94,6 +94,8 @@ A [slowly turning planet](midnight.jpg) hangs over the roof. In the [garden](ref
 [Watch both versions of the gjøkur with sound](references/duesund.mp4). This 14-second preview brings two calls together. In alternate Christmas the dial cracks, the hands wind backwards, the brass tarnishes and the cuckoo sings in a lower, wavering register.
 
 Every two minutes of real time from opening the scene, the [loft walls scream](references/loft-scream.mp3) if you’re upstairs in alternate Christmas. One wall answers the other. Going downstairs cuts the sound short. Missed calls never play on arrival.
+
+Select **More → Cat** before pressing **H** to see the whole transformation. Over eight seconds the tabby wakes, darkens and grows a rat's muzzle, horns and claws. The growl gives you just under two seconds to back away. Once it leaps, it pins you to the floor until the screen goes black. Press **R** to restart.
 
 The transformation keeps the same collision boundaries and snow toggle. The original music crossfades to [Baklengs jul](music/baklengs-jul.mp3), a music-box variation on the opening motif. M controls both arrangements. Render the alternate loop with `python3 music/midnight.py`.
 

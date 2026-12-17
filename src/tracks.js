@@ -43,6 +43,36 @@ export function print(x, z, dx, dz, side, live, weight = 1) {
   }
   if (live) tracks.needsUpdate = true
 }
+// A pair of tapered cleaves rather than a boot sole. The stride animation
+// calls this only at hoof contact. Existing deeper prints survive crossings.
+export function hoofPrint(x, z, yaw, sizeFactor) {
+  const centerX = x * scale + size / 2
+  const centerZ = (z - offset) * scale + size / 2
+  const left = Math.floor(centerX) - 5
+  const top = Math.floor(centerZ) - 5
+  if (left < 0 || top < 0 || left + 11 > size || top + 11 > size) return
+  const dx = Math.cos(yaw) / (sizeFactor * scale)
+  const dz = -Math.sin(yaw) / (sizeFactor * scale)
+  for (let row = top; row < top + 11; row++) {
+    for (let col = left; col < left + 11; col++) {
+      const u = col + 0.5 - centerX
+      const v = row + 0.5 - centerZ
+      const along = u * dx + v * dz
+      const side = Math.abs(v * dx - u * dz)
+      const radius = Math.hypot(along / 0.053, (side - 0.021 + 0.093 * along) / 0.017)
+      if (radius > 2.1) continue
+      const i = 4 * (row * size + col)
+      const depth = 1 - T.MathUtils.smoothstep(radius, 0.4, 1.22)
+      const ridge = Math.exp(-((radius - 1.35) ** 2) * 6)
+      data[i] = Math.max(data[i], Math.round(179 * depth))
+      data[i + 1] = Math.max(data[i + 1], Math.round(149 * ridge))
+      data[i + 3] = Math.round((accumulation.value + initialDepth) * 255)
+    }
+    tracks.addUpdateRange(4 * (row * size + left), 44)
+  }
+  tracks.needsUpdate = true
+}
+
 function path(points, count) {
   const curve = new T.CatmullRomCurve3(points.map(([x, z]) => new T.Vector3(x, 0, z)))
   for (let i = 0; i < count; i++) {

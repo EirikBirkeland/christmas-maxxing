@@ -210,6 +210,13 @@
     .hunted aside {
       display: none;
     }
+    #blackout {
+      position: fixed;
+      inset: 0;
+      background: #010103;
+      pointer-events: none;
+      z-index: 4;
+    }
     #ending:not([hidden]) {
       position: fixed;
       inset: 0;
@@ -475,6 +482,7 @@
       <button id="snow">Snow on</button>
     </nav>
   </footer>
+  <div id="blackout" hidden></div>
   <section id="ending" hidden>
     <small>JUL PÅ HYTTEN</small>
     <h2>Du er død.</h2>

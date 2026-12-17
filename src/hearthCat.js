@@ -60,7 +60,7 @@ function cushion(root) {
 function catHead(parent) {
   const head = group(parent, 0.104, 0.178, 0.083)
   head.rotation.set(0.016, -0.32, -0.36, 'YXZ')
-  fur(
+  const faceFur = fur(
     head,
     (u, v) => {
       const theta = PI * u,
@@ -128,13 +128,21 @@ function catHead(parent) {
   }
   oval(head, coral, 0, -0.013, 0.087, 0.012, 0.007, 0.007)
   for (const s of [-1, 1]) oval(head, dark, s * 0.007, -0.013, 0.093, 0.002, 0.0013, 0.001)
-  return { head, ears }
+  const muzzle = group(head)
+  for (const child of [...head.children]) {
+    if (child.isMesh && !child.material.vertexColors) muzzle.add(child)
+  }
+  return { head, ears, muzzle, faceFur }
 }
 
 export function hearthCat() {
   const cat = group(scene, 3.012, floor, 1.32)
   cat.rotation.y = -PI / 2 + 0.09
-  cushion(cat)
+  const bed = group(scene)
+  bed.position.copy(cat.position)
+  bed.rotation.copy(cat.rotation)
+  cushion(bed)
+  combine(bed)
   const body = group(cat, 0, 0.054, 0)
   fur(
     body,
@@ -211,8 +219,10 @@ export function hearthCat() {
     7800,
     0.0093,
   )
+  const paws = []
   for (const i of [-1, 1]) {
     const paw = group(cat, 0.097 + i * 0.034, 0.079, 0.117 - i * 0.009)
+    paws.push(paw)
     paw.rotation.y = -0.23
     fur(
       paw,
@@ -226,17 +236,58 @@ export function hearthCat() {
     )
     for (let j = -1; j <= 1; j++) oval(paw, whisker, j * 0.016, 0, 0.047, 0.012, 0.013, 0.015)
   }
-  const { head, ears } = catHead(cat)
+  const { head, ears, muzzle, faceFur } = catHead(cat)
   combine(cat)
-  return (t) => {
-    const breath = sin(2.15 * t + 0.18 * sin(0.73 * t))
-    body.scale.y = 1 + 0.021 * breath
-    body.scale.z = 1 + 0.012 * breath
-    head.position.y = 0.174 + 0.0012 * breath
+  // The other animals share the coat shader, but their fur must keep its colour.
+  const original = body.children[0].material
+  const coat = original.clone()
+  coat.onBeforeCompile = original.onBeforeCompile
+  cat.traverse((node) => {
+    if (node.material === original) node.material = coat
+  })
+  const ash = color(0x433952)
+  function pose(t, change, heading, tilt, crouch, reach) {
+    const wake = smooth(change, 0.05, 0.52)
+    const twist = smooth(change, 0.24, 0.93)
+    const shrink = 1 - smooth(change, 0.425, 0.51)
+    const breath = sin(2.15 * t + 0.18 * sin(0.73 * t)) + wake * 1.5 * sin(7.5 * t)
+    const spasm = sin(47 * t) * sin(21 * t) * sin(change * PI)
+    cat.position.copy(bed.position)
+    cat.rotation.set(0, bed.rotation.y + heading * wake, 0)
+    coat.color.setRGB(1, 1, 1).lerp(ash, smooth(change, 0.06, 0.78))
+    body.scale.set(
+      1 - twist * 0.24,
+      1 + 0.021 * breath + twist * 0.43 - crouch * 0.26,
+      1 + 0.012 * breath + twist * 0.39,
+    )
+    head.position.set(
+      0.104 * (1 - wake),
+      0.174 + 0.0012 * breath + 0.118 * wake + 0.009 * spasm - crouch * 0.075,
+      0.083 + twist * 0.047,
+    )
+    head.rotation.set(
+      0.016 + wake * (tilt - 0.016),
+      -0.32 * (1 - wake),
+      -0.36 * (1 - wake) + 0.11 * spasm + twist * 0.052 * sin(2.7 * t),
+      'YXZ',
+    )
+    muzzle.visible = shrink > 0
+    muzzle.scale.setScalar(shrink)
+    faceFur.scale.z = 1 - 0.52 * smooth(change, 0.37, 0.57)
+    for (const paw of paws) {
+      const fold = smooth(change, 0.23, 0.48)
+      paw.visible = fold < 1
+      paw.position.y = 0.079 + 0.058 * fold
+      paw.scale.setScalar(1 - fold)
+    }
     for (const [i, ear] of ears.entries()) {
       const twitch = Math.max(0, cos(t * 0.53 + i * 3)) ** 128
-      ear.rotation.x = -0.12 + 0.22 * twitch * sin(t * 31)
+      ear.rotation.x = -0.12 + 0.22 * twitch * sin(t * 31) - 1.36 * twist
+      ear.scale.setScalar(1 - twist * 0.94)
     }
     tail.rotation.y = 0.015 * sin(t * 2.68) * Math.max(0, sin(0.44 * t)) ** 5
+    tail.scale.setScalar(1 - twist * 0.99)
+    body.rotation.x = reach * 0.27
   }
+  return { cat, bed, head, pose }
 }
