@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jul på hytten · Stage 3, before and after</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --cream: #fff4dd;
+      --brass: #e9bf82;
+    }
+    body {
+      margin: 0;
+      color: var(--cream);
+      font: 14px system-ui;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at top, #162939, #09121c 68%);
+    }
+    main {
+      padding: 18px 0 24px;
+      width: min(94vw, max(75vw, 1150px), max(700px, (100svh - 190px) / 0.625));
+    }
+    header,
+    section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      padding-bottom: 15px;
+    }
+    h1 {
+      font:
+        italic clamp(28px, 3.2vw, 54px) Georgia,
+        serif;
+      letter-spacing: -0.045em;
+      margin: 0;
+    }
+    a {
+      color: var(--brass);
+      text-decoration: none;
+      border-bottom: 1px solid #e9bf8255;
+      padding: 6px 0;
+    }
+    a:hover {
+      border-color: currentColor;
+    }
+    figure {
+      --split: 38%;
+      position: relative;
+      aspect-ratio: 16/9;
+      margin: 0;
+      overflow: hidden;
+      box-shadow: 0 12px 38px #0005;
+      background: #0c1724;
+      user-select: none;
+    }
+    figure img,
+    input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+    figure img {
+      pointer-events: none;
+    }
+    #old {
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+    figure span {
+      position: absolute;
+      top: 3%;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      background: #07111dc9;
+      border-radius: 2px;
+    }
+    #left {
+      left: 2%;
+    }
+    #right {
+      right: 2%;
+    }
+    figure i {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      width: 2px;
+      transform: translateX(-50%);
+      background: var(--cream);
+      box-shadow: 0 0 7px #0008;
+    }
+    i::before {
+      content: '‹  ›';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font: 24px Georgia;
+      color: #0c1924;
+      white-space: pre;
+      background: var(--cream);
+      box-shadow: 0 1px 8px #0004;
+    }
+    input {
+      opacity: 0;
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+    figure:focus-within {
+      outline: 2px solid var(--brass);
+      outline-offset: 3px;
+    }
+    section {
+      padding: 11px 0;
+    }
+    h2 {
+      font:
+        normal clamp(19px, 1.6vw, 30px) Georgia,
+        serif;
+      margin: 0 auto 0 0;
+    }
+    time,
+    small {
+      color: var(--brass);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.1em;
+    }
+    time {
+      font-size: 12px;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      padding: 0;
+    }
+    section button {
+      width: 40px;
+      height: 40px;
+      font-size: 21px;
+      color: var(--brass);
+    }
+    section button:hover {
+      background: #ffffff12;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 6px;
+    }
+    nav img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 1.55;
+      object-fit: cover;
+    }
+    nav button {
+      opacity: 0.64;
+    }
+    nav button[aria-current],
+    nav button:hover,
+    nav button:focus-visible {
+      opacity: 1;
+      outline: 1px solid var(--brass);
+      outline-offset: 2px;
+    }
+    @media (max-width: 800px) {
+      nav {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      section {
+        gap: 7px;
+      }
+      a {
+        font-size: 12px;
+      }
+      figure span {
+        font-size: 9px;
+      }
+      i::before {
+        width: 32px;
+        height: 32px;
+        font-size: 19px;
+      }
+    }
+    @media (max-width: 520px) {
+      h2 {
+        font-size: clamp(16px, 5vw, 19px);
+      }
+      section {
+        gap: 4px;
+      }
+      small {
+        font-size: 10px;
+      }
+      section button {
+        width: 36px;
+      }
+      body {
+        align-items: start;
+      }
+    }
+    @media (orientation: portrait) and (max-width: 520px) {
+      nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      nav img {
+        height: min(26vw, max(44px, (100svh - 53vw - 178px) / 5));
+      }
+    }
+    @media (max-width: 359px) {
+      time {
+        display: none;
+      }
+    }
+    @media (orientation: landscape) and (min-width: 600px) and (max-height: 550px) {
+      main {
+        display: grid;
+        width: min(96vw, 224svh);
+        grid-template-columns: minmax(0, 1fr) 24%;
+        column-gap: 2vw;
+        padding: 10px 0;
+      }
+      figure {
+        grid-area: 1 / 1 / 4 / 2;
+        align-self: center;
+      }
+      header {
+        align-self: end;
+        align-items: start;
+        flex-direction: column;
+        gap: 0;
+        padding-bottom: 0;
+      }
+      section {
+        gap: 4px;
+        padding: 4px 0;
+      }
+      h2 {
+        font-size: 16px;
+      }
+      time,
+      small {
+        display: none;
+      }
+      section button {
+        width: 32px;
+      }
+      nav {
+        align-self: start;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      nav img {
+        height: min(6.2vw, max(28px, (100svh - 184px) / 5));
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Jul på hytten</h1>
+      <a href="../../index.html">Enter the cottage &nbsp;→</a>
+    </header>
+    <figure>
+      <img id="current" alt="" />
+      <img id="old" alt="" />
+      <span id="left">Before</span>
+      <span id="right">Stage 3</span>
+      <i aria-hidden="true"></i>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value="38"
+        aria-label="Percentage of original view"
+        title="Drag to compare"
+      />
+    </figure>
+    <section>
+      <small></small>
+      <h2 aria-live="polite"></h2>
+      <time></time>
+      <button id="previous" aria-label="Previous view">←</button>
+      <button id="next" aria-label="Next view">→</button>
+    </section>
+    <nav aria-label="Camera views"></nav>
+  </main>
+  <script>
+    const views = [
+      ['daylight', 'Winter sunlight', '15:00'],
+      ['table', 'Christmas table', '15:55'],
+      ['spruces', 'Snowy spruces', '16:25'],
+      ['hill', 'From the hill', '16:41'],
+      ['advent', 'Advent star', '18:00'],
+      ['boots', 'Boot prints', '18:34'],
+      ['stairs', 'Stair runner', '19:08'],
+      ['loft', 'Loft dresser', '19:16'],
+      ['frost', 'Frosted glass', '20:00'],
+      ['hearth', 'By the fire', '20:15'],
+    ]
+    const get = (selector) => document.querySelector(selector)
+    const slider = get('input')
+    function compare() {
+      get('figure').style.setProperty('--split', slider.value + '%')
+      get('#left').hidden = slider.value < 22
+      get('#right').hidden = slider.value > 78
+    }
+    slider.oninput = compare
+    const thumbnails = views.map(([file, title], index) => {
+      const button = document.createElement('button')
+      const image = new Image()
+      image.src = file + '-after.webp'
+      image.alt = title
+      button.title = title
+      button.append(image)
+      button.onclick = () => show(index)
+      get('nav').append(button)
+      return button
+    })
+    let active = 0
+    function show(index) {
+      thumbnails[active].removeAttribute('aria-current')
+      active = (index + views.length) % views.length
+      const [file, title, time] = views[active]
+      thumbnails[active].setAttribute('aria-current', 'true')
+      get('h2').textContent = title
+      get('time').textContent = time
+      get('small').textContent = String(active + 1).padStart(2, '0') + ' / ' + views.length
+      get('#current').src = thumbnails[active].firstChild.src
+      get('#old').src = file + '-before.webp'
+      get('#current').alt = title + ' after Stage 3'
+      get('#old').alt = title + ' before Stage 3'
+      if (index !== 0 || location.hash) history.replaceState(null, '', '#' + file)
+    }
+    get('#next').onclick = () => show(active + 1)
+    get('#previous').onclick = () => show(active - 1)
+    document.addEventListener('keydown', (event) => {
+      if (event.target === slider || event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.key === 'ArrowLeft') show(active - 1)
+      if (event.key === 'ArrowRight') show(active + 1)
+    })
+    function openView() {
+      const target = views.findIndex(([file]) => '#' + file === location.hash)
+      show(Math.max(0, target))
+    }
+    window.addEventListener('hashchange', openView)
+    openView()
+  </script>
+</html>

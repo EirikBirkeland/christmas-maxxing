@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jul på hytten · Christmas Eve</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --cream: #fff4de;
+      --gold: #e9c589;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background: radial-gradient(ellipse at top, #1a3447, #09121c 76%);
+      color: var(--cream);
+      font: 14px system-ui;
+      display: grid;
+      place-items: center;
+    }
+    main {
+      width: min(94vw, max(800px, (100svh - 212px) * 1.778));
+      margin: 22px auto;
+    }
+    header,
+    section,
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 {
+      font:
+        italic clamp(29px, 3.3vw, 54px) Georgia,
+        serif;
+      letter-spacing: -0.045em;
+      margin: 0;
+    }
+    a {
+      color: var(--gold);
+      text-underline-offset: 0.42em;
+      text-decoration-color: #e9bf8255;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 8px 12px;
+    }
+    nav {
+      gap: 2px;
+      padding: 3px;
+      border-radius: 28px;
+      background: #060d16a8;
+      border: 1px solid #ffeac522;
+    }
+    button[aria-pressed='true'] {
+      background: #f2d29d;
+      color: #132131;
+      border-radius: 28px;
+    }
+    button[aria-pressed='false']:hover {
+      color: var(--gold);
+    }
+    figure {
+      margin: 16px 0 14px;
+    }
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      aspect-ratio: 16/9;
+      box-shadow: 0 6px 40px #0004;
+    }
+    footer {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      color: #c3cdd3;
+      font-size: 13px;
+      align-items: center;
+    }
+    footer a {
+      color: inherit;
+    }
+    footer span {
+      color: var(--gold);
+      font:
+        italic 18px Georgia,
+        serif;
+      margin-right: 4px;
+    }
+    @media (max-width: 700px) {
+      section {
+        justify-content: center;
+      }
+      main {
+        width: 96vw;
+      }
+      body {
+        font-size: 12px;
+      }
+      header,
+      footer {
+        padding: 0 6px;
+      }
+      header a {
+        font-size: 12px;
+      }
+      footer {
+        justify-content: center;
+        line-height: 2;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Jul på hytten</h1>
+      <a href="../../index.html">Walk through the scene →</a>
+    </header>
+    <figure>
+      <a href="sunset.jpg" title="Full-size capture"
+        ><img src="sunset.jpg" alt="The village reflected in the fjord at dusk" width="2240" height="1260"
+      /></a>
+    </figure>
+    <section>
+      <nav aria-label="View">
+        <button aria-pressed="false">Garden</button>
+        <button aria-pressed="false">Gate</button>
+        <button aria-pressed="true">Fjord</button>
+      </nav>
+      <nav aria-label="Time on Christmas Eve">
+        <button aria-pressed="false">15:00</button>
+        <button aria-pressed="true">16:20</button>
+        <button aria-pressed="false">20:00</button>
+      </nav>
+    </section>
+    <footer>
+      <span>Nearby</span><a href="deer.jpg">Red deer</a><a href="playhouse.jpg">Playhouse</a
+      ><a href="car.jpg">On the road</a><a href="cat.jpg">By the fire</a>
+    </footer>
+  </main>
+  <script>
+    const frames = [
+      ['day', 'dusk', 'house'],
+      ['lawn', 'rose', 'gate'],
+      ['clear', 'sunset', 'fjord'],
+    ]
+    const image = document.querySelector('img')
+    const controls = Array.from(document.querySelectorAll('nav'), (nav) => Array.from(nav.children))
+    const selected = [2, 1]
+    controls.forEach((group, index) => {
+      group.forEach((button, choice) => {
+        button.onclick = () => {
+          group[selected[index]].setAttribute('aria-pressed', 'false')
+          selected[index] = choice
+          button.setAttribute('aria-pressed', 'true')
+          const [view, time] = selected
+          image.src = frames[view][time] + '.jpg'
+          image.parentElement.href = image.src
+          image.alt = controls[0][view].textContent + ' at ' + controls[1][time].textContent
+        }
+      })
+    })
+  </script>
+</html>

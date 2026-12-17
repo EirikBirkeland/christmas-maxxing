@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no" />
+  <title>Jul på hytten</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0c1830;
+      color: #fff4da;
+      margin: 0;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      font: clamp(14px, 0.87vw, 22px) system-ui;
+    }
+    canvas {
+      display: block;
+    }
+    header,
+    footer {
+      position: fixed;
+      transition: opacity 0.45s;
+      text-shadow:
+        0 2px 7px #000,
+        0 1px 14px #0009;
+    }
+    header {
+      top: 4vh;
+      left: 3vw;
+      pointer-events: none;
+    }
+    h1 {
+      margin: 0;
+      font: italic clamp(30px, 3vw, 58px) Georgia;
+      letter-spacing: -0.04em;
+    }
+    small {
+      font: 600 10px system-ui;
+      letter-spacing: 0.32em;
+      color: #ffdc96;
+    }
+    footer {
+      bottom: max(4vh, env(safe-area-inset-bottom));
+      width: 100%;
+      padding: 0 1vw;
+      display: grid;
+      gap: clamp(9px, 2vh, 24px);
+      justify-items: center;
+      pointer-events: none;
+    }
+    nav {
+      pointer-events: auto;
+      max-width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+      display: flex;
+      gap: 3px;
+      padding: 5px;
+      border-radius: 30px;
+      border: 1px solid #ffedce40;
+      background: #0a1422bd;
+      backdrop-filter: blur(9px);
+    }
+    button {
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      padding: 10px 14px;
+      border-radius: 24px;
+      white-space: nowrap;
+      font: inherit;
+    }
+    button:hover,
+    button:focus-visible {
+      background: #fff2;
+    }
+    b {
+      font: 12px Georgia;
+      color: #ffcf85;
+      margin-right: 0.6em;
+    }
+    #help {
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+      font-size: clamp(13px, 0.82vw, 22px);
+    }
+    aside {
+      position: fixed;
+      right: 3vw;
+      top: 4vh;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.45s;
+    }
+    aside a,
+    aside button {
+      color: #ffe4b6;
+      background: #09142399;
+      border: 1px solid #ffedce40;
+      border-radius: 30px;
+      padding: 9px 15px;
+      font: 500 clamp(12px, 0.8vw, 18px) system-ui;
+      text-decoration: none;
+    }
+    aside a:hover {
+      background: #ffffff22;
+    }
+    .walk aside,
+    .walk header,
+    .walk footer,
+    .walk nav {
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (max-width: 980px) {
+      aside {
+        flex-direction: column;
+        align-items: end;
+      }
+      aside a,
+      aside button {
+        padding: 7px 10px;
+      }
+      nav {
+        width: max-content;
+        max-width: 98vw;
+        gap: 0;
+        padding: 3px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      nav button {
+        flex: 1 0 auto;
+      }
+      button {
+        font-size: 12px;
+        padding: 9px 6px;
+      }
+      b {
+        display: none;
+      }
+      #help {
+        font-size: 11px;
+      }
+    }
+    @media (max-width: 480px) {
+      nav {
+        width: 94vw;
+        border-radius: 20px;
+      }
+      nav button {
+        flex-basis: 20%;
+        font-size: 11px;
+        padding: 8px 2px;
+      }
+      small {
+        font-size: 8px;
+      }
+    }
+    body.midnight h1 {
+      color: #e8e1d4;
+      text-shadow:
+        0 2px #1e1518,
+        0 0 28px #581c0f88;
+    }
+    body.midnight small,
+    .midnight b {
+      color: #d7b187;
+    }
+    .midnight nav {
+      background: #131a1ece;
+      border-color: #bd967051;
+    }
+    .hunted header,
+    .hunted footer,
+    .hunted aside {
+      display: none;
+    }
+    #ending:not([hidden]) {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      background: radial-gradient(ellipse at center, #160408, #020204 70%);
+      color: #e5d9c7;
+    }
+    #ending h2 {
+      font: normal clamp(48px, 7vw, 112px) Georgia;
+      margin: 0.24em 0 0.65em;
+      letter-spacing: -0.04em;
+    }
+    #ending small {
+      color: #be665d;
+      letter-spacing: 0.54em;
+    }
+    #ending button {
+      border: 1px solid #a89b8144;
+      justify-self: center;
+      padding: 12px 28px;
+    }
+
+    #more {
+      color: #ffdc96;
+      background: #ffe8b210;
+    }
+    #more:hover {
+      background: #ffe8b22b;
+    }
+    #time {
+      position: relative;
+      font-variant-numeric: tabular-nums;
+    }
+    summary {
+      list-style: none;
+      color: #ffe4b6;
+      border-radius: 24px;
+      font-size: clamp(12px, 0.8vw, 18px);
+      font-weight: 500;
+      background: #091423bb;
+      border: 1px solid #ffedce40;
+      cursor: pointer;
+      padding: 9px 15px;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary:hover,
+    details[open] summary {
+      background: #243044df;
+    }
+    #time.running summary::before {
+      content: '▶ ';
+      font-size: 0.8em;
+      color: #ffd083;
+    }
+    summary output {
+      margin-left: 0.5em;
+      pointer-events: none;
+    }
+    #time div {
+      position: absolute;
+      top: calc(100% + 12px);
+      right: 0;
+      width: min(clamp(330px, 19em, 420px), 94vw);
+      background: #0a1626f5;
+      border: 1px solid #ffedce38;
+      color: #ffe7bf;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px #0004;
+      padding: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #time button {
+      padding: 8px 12px;
+    }
+    #time input {
+      width: 100%;
+      margin: 0;
+      accent-color: #e6b576;
+      cursor: pointer;
+    }
+    #time p {
+      margin: 0;
+      font: italic 22px Georgia;
+    }
+    #time span {
+      font-size: 12px;
+      color: #d3c8b7;
+    }
+    #time #play {
+      color: #112030;
+      background: #f8d8a3;
+      min-width: 112px;
+    }
+    aside {
+      z-index: 3;
+    }
+    .hide-crib #nativity,
+    .midnight #time {
+      display: none;
+    }
+    @media (max-width: 980px) {
+      #time {
+        order: 1;
+      }
+      summary {
+        padding: 7px 10px;
+      }
+      #time div {
+        top: calc(100% + 6px);
+        padding: 12px;
+        gap: 8px;
+      }
+      #time button {
+        padding: 7px 11px;
+      }
+    }
+    @media (max-width: 980px) and (max-height: 480px) {
+      #time div {
+        top: -70px;
+        right: calc(100% + 8px);
+        width: min(300px, 94vw - 118px);
+      }
+    }
+    @media (min-width: 481px) and (max-width: 730px) {
+      nav button {
+        flex-basis: 16%;
+      }
+    }
+  </style>
+  <header>
+    <small>✦ &nbsp; NORGE &nbsp; · &nbsp; JULAFTEN</small>
+    <h1>Jul på hytten</h1>
+  </header>
+  <aside>
+    <details id="time">
+      <summary title="Christmas Eve · T to play or pause">Time <output>20:00</output> ⌄</summary>
+      <div>
+        <p>Christmas Eve</p>
+        <span>30 minutes</span>
+        <input type="range" min="900" max="1440" step="1" value="1200" aria-label="Time on Christmas Eve" />
+        <button data-minute="900">Daylight</button>
+        <button data-minute="980">Dusk</button>
+        <button data-minute="1200">Aurora</button>
+        <button id="play">▶ Play evening</button>
+        <span>T to play or pause</span>
+      </div>
+    </details>
+    <button id="music" title="Lys i snøen · M" aria-pressed="false">♪ Music</button>
+    <a href="basic/index.html" title="Original edition for slower computers">Basic version</a>
+  </aside>
+  <footer>
+    <div id="help">
+      Click to walk · WASD or arrows to move · Mouse to look · Shift to run · M for music · Esc for views
+    </div>
+    <nav>
+      <button><b>1</b>Garden</button><button><b>2</b>Hill</button><button><b>3</b>Entrance</button
+      ><button><b>4</b>Hearth</button><button><b>5</b>Loft</button><button><b>6</b>Train</button
+      ><button><b>7</b>Kitchen</button><button><b>8</b>Deer</button><button><b>9</b>Birds</button
+      ><button><b>0</b>Basement</button>
+      <button hidden>Fjord</button>
+      <button hidden>Gate</button>
+      <button hidden>Stag</button>
+      <button hidden>Playhouse</button>
+      <button hidden>Road</button>
+      <button hidden>Cat</button>
+      <button hidden>Clock</button>
+      <button hidden>Terrace</button>
+      <button hidden>Dining</button>
+      <button hidden>Teddy</button>
+      <button id="nativity" hidden>Nativity</button>
+      <button id="more" aria-pressed="false">More ›</button>
+      <button id="snow">Snow on</button>
+    </nav>
+  </footer>
+  <section id="ending" hidden>
+    <small>JUL PÅ HYTTEN</small>
+    <h2>Du er død.</h2>
+    <button>Play again · R</button>
+  </section>
+  <script src="cottage.js"></script>
+</html>

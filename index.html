@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Maximalism</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    color: #ffedc8;
+    background: radial-gradient(ellipse at 50% 43%, #235147, #092d29 48%, #021714 90%);
+    font-family: Georgia, serif;
+  }
+  main { min-height: 100svh; display: grid; justify-items: center; grid-template-rows: 1fr auto; }
+  a { display: block; width: min(98vw, 76svh); align-self: start }
+  img { display: block; width: 100%; filter: drop-shadow(0 24px 18px #0005) }
+  header { text-align: center; padding: 1rem 0 6svh }
+  h1 { margin: .25em 0 0; font-size: clamp(1.8rem, 5.7vw, 8svh); font-weight: normal; letter-spacing: -.04em }
+  p { margin: 0; color: #e2be7d; font: 600 .68rem system-ui; letter-spacing: .3em; text-transform: uppercase }
+  @media (max-aspect-ratio: 3/4) {
+    main { grid-template-rows: auto 1fr }
+    header { align-self: center }
+  }
+</style>
+<main>
+  <a href="artifacts/midwinter.svg"><img src="artifacts/midwinter.svg" alt="Midwinter, a ruby glass bauble decorated with a gold snow crystal"></a>
+  <header><p>01 &nbsp; ✦ &nbsp; Midwinter</p><h1>Christmas Maximalism</h1></header>
+</main>
+</html>

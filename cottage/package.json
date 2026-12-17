@@ -1,0 +1,13 @@
+{
+  "name": "christmas-cottage",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --loader:.jpg=dataurl --minify --outfile=cottage.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

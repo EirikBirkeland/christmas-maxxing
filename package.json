@@ -1,0 +1,11 @@
+{
+  "name": "christmas-maximalism",
+  "version": "1.0.0",
+  "description": "A collection of Christmas graphics, started 17 December 2026.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC"
+}
