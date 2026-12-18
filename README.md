@@ -2,6 +2,8 @@
 
 [Open the cottage](index.html) in a WebGL 2 browser. The game runs offline. Keep the music folder beside the main page.
 
+Watch the [family cut](demos/jul-pa-hytten-familie.mp4) (47 seconds) or the [full demo with the spooky ending](demos/jul-pa-hytten-demo.mp4) (61 seconds).
+
 [Compare the views before and after Stage 1](references/stage-1/index.html). Drag the divider across the same camera angle in both versions.
 
 [See ten close-ups before and after Stage 3](references/stage-3/index.html#hearth). Walk up to the fireplace to watch the firelight on the floor, then choose **Kl. → Dagslys** to follow the window shadows across the stairs.
