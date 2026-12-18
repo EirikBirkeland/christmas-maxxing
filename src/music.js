@@ -10,6 +10,7 @@ const tracks = names.map((name) => {
 let selected = 0,
   enabled = true,
   started = false,
+  radioOn = false,
   fade = 0,
   revision = 0
 let context, engine, pan, gain, filter, ambience
@@ -78,11 +79,38 @@ function silence() {
     gain.gain.value = 0
   }
 }
+function fadeTo(target, duration) {
+  const volumes = tracks.map((a) => a.volume)
+  const begin = performance.now()
+  function crossfade(now) {
+    const t = Math.min(1, Math.max(0, (now - begin) / duration))
+    tracks.forEach((a, i) => {
+      if (i === target) {
+        const peak = [0.27, 0.27, 0.155, 0.237, 0.181][i]
+        a.volume = volumes[i] + (peak - volumes[i]) * Math.sin(t * Math.PI * 0.5)
+      } else {
+        a.volume = volumes[i] * Math.cos(t * Math.PI * 0.5)
+        if (t === 1) a.pause()
+      }
+    })
+    if (t < 1) fade = requestAnimationFrame(crossfade)
+  }
+  fade = requestAnimationFrame(crossfade)
+}
+export function radioPlaying(playing) {
+  if (playing === radioOn) return
+  radioOn = playing
+  if (!playing) return start(true)
+  revision++
+  cancelAnimationFrame(fade)
+  fadeTo(-1, 350)
+}
 async function start(force = false) {
   if (!enabled || document.hidden || selected < 0) return
   armSound()
   // The synthesized soundscape can play while the MP3 is still loading.
   started = true
+  if (radioOn) return
   const track = tracks[selected]
   if (!force && !track.paused) return
   const request = ++revision
@@ -90,22 +118,7 @@ async function start(force = false) {
   try {
     await track.play()
     if (request !== revision || track.paused) return
-    const volumes = tracks.map((a) => a.volume)
-    const begin = performance.now()
-    function crossfade(now) {
-      const t = Math.min(1, Math.max(0, (now - begin) / (selected === 2 ? 160 : 1120)))
-      tracks.forEach((a, i) => {
-        if (i === selected) {
-          const peak = [0.27, 0.27, 0.155, 0.237, 0.181][i]
-          a.volume = volumes[i] + (peak - volumes[i]) * Math.sin(t * Math.PI * 0.5)
-        } else {
-          a.volume = volumes[i] * Math.cos(t * Math.PI * 0.5)
-          if (t === 1) a.pause()
-        }
-      })
-      if (t < 1) fade = requestAnimationFrame(crossfade)
-    }
-    fade = requestAnimationFrame(crossfade)
+    fadeTo(selected, selected === 2 ? 160 : 1120)
   } catch (error) {
     if (request === revision && error.name !== 'AbortError') pauseMusic()
   }

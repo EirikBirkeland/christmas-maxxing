@@ -10,6 +10,10 @@ Watch the [family cut](demos/jul-pa-hytten-familie.mp4) (47 seconds) or the [ful
 
 Click to capture the mouse, walk with WASD or arrows, hold Shift to run and press Esc to release the mouse. On touchscreens drag left to move and right to look. Music and environmental sounds start on interaction. M mutes or restores them.
 
+Find the radio under the fjord painting beside the Christmas tree. Look at it and press **E** or tap the radio to play [Rondò Veneziano – La Serenissima](https://www.youtube.com/watch?v=Y4FrnrD7jCA) from randomVHStat on YouTube. Press **E** again or tap **×** to switch it off. The cottage score returns when you pause, stop or finish the song.
+
+The YouTube player loads on demand over HTTP or HTTPS. The recording stays on YouTube. Opening the game directly from disk or blocking the player leaves a link to the video. Press **Esc** to release the mouse for player controls.
+
 Press **Space** to jump about 1 m. You can steer while airborne. Low ceilings limit the jump.
 
 Find the Christmas trampoline beside the big tree. Step onto the mat to bounce 50 m straight up. Look up or down to take over the camera. Step off and back on, or jump in place with **Space** to bounce again.

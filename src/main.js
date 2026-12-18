@@ -8,6 +8,7 @@ import { gpuTest } from './gpuTest.js'
 import { animateTrees } from './treeSpirit.js'
 import { bakeFirelight, firelight } from './firelight.js'
 import { soundscape } from './music.js'
+import { cottageRadio } from './radio.js'
 import { footstep, walkSteps, resetSteps } from './steps.js'
 import { dryPrints } from './melt.js'
 import { surface, headroom, openSky, onStair, onBackSteps, insideCellar } from './surface.js'
@@ -25,6 +26,7 @@ import {
   doors,
   solids,
   playerRadius,
+  floor,
   loft,
   finish,
   inGarden,
@@ -56,12 +58,13 @@ function checkpoint(completed) {
   return new Promise(requestAnimationFrame)
 }
 
-let transform, trees, chase, graphics, wings
+let transform, trees, chase, graphics, wings, radio
 const pacing = framePacing()
 const loadTest = gpuTest(renderer, pacing)
 async function start() {
   await checkpoint(1)
   buildTrampoline()
+  radio = cottageRadio()
   timeControls()
   contactMap()
   finish()
@@ -248,6 +251,7 @@ function restart() {
   enterGarden()
 }
 function toggleSpooky() {
+  radio.close()
   if (chase.caught) restart()
   else chase.toggle()
 }
@@ -267,6 +271,10 @@ document.addEventListener('keydown', (e) => {
   if (chase.caught) {
     if (e.code === 'KeyR') restart()
     return
+  }
+  if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.code === 'KeyE') return radio.press()
+    if (e.code === 'KeyM') radio.close()
   }
   keys.add(e.code)
   if (e.code === 'Escape') document.body.classList.remove('walk')
@@ -295,6 +303,7 @@ canvas.onpointerdown = (e) => {
   fingers.set(e.pointerId, {
     x: e.clientX,
     y: e.clientY,
+    radioTap: e.pointerType === 'touch' && radio.hit(e) ? [e.clientX, e.clientY] : null,
     walk: e.pointerType === 'touch' && e.clientX < innerWidth * 0.45,
   })
 }
@@ -302,6 +311,8 @@ canvas.onpointermove = (e) => {
   if (document.pointerLockElement === canvas) return look(e.movementX, e.movementY)
   const f = fingers.get(e.pointerId)
   if (!f) return
+  if (f.radioTap && Math.hypot(e.clientX - f.radioTap[0], e.clientY - f.radioTap[1]) > 9)
+    f.radioTap = null
   if (f.walk) {
     touch.forward = Math.max(-1, Math.min(1, (f.y - e.clientY) / 55))
     touch.right = Math.max(-1, Math.min(1, (e.clientX - f.x) / 55))
@@ -313,7 +324,9 @@ canvas.onpointermove = (e) => {
 }
 canvas.onpointerup = canvas.onpointercancel = (e) => {
   const f = fingers.get(e.pointerId)
-  if (f && f.walk) touch.forward = touch.right = 0
+  if (!f) return
+  if (f.walk) touch.forward = touch.right = 0
+  if (f.radioTap && e.type === 'pointerup' && radio.hit(e)) radio.toggle()
   fingers.delete(e.pointerId)
 }
 if (navigator.maxTouchPoints) deploy.textContent = 'Åpne vingene'
@@ -407,6 +420,7 @@ function frame(now) {
   chimney(simulation)
   loadTest.update(frameMs, graphics.gpuMs)
   graphics.frame(frameMs, draw)
+  radio.update(playing && !touring && feet === floor && !jump.active)
 }
 
 start().catch((error) => window.reportError(error))
