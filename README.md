@@ -1,6 +1,6 @@
 # Jul på hytten
 
-[Open the cottage](index.html) in a WebGL 2 browser. The game runs offline. Keep the music folder beside the main page.
+[Open the cottage](index.html) in a WebGL 2 browser. To play offline, keep `cottage.js`, `art/` and `music/` beside the main page.
 
 Watch the [family cut](demos/jul-pa-hytten-familie.mp4) (47 seconds) or the [full demo with the spooky ending](demos/jul-pa-hytten-demo.mp4) (61 seconds).
 
@@ -66,7 +66,7 @@ Window shadows use the same opening dimensions as the walls, with soft edges tha
 
 ## Source
 
-The game starts from the repository’s `index.html`. The paths to `cottage.js` and `music/` are relative, so the same files work offline and under a GitHub Pages project URL.
+The game starts from the repository’s `index.html`. The loading screen uses separate portrait and landscape views of the garden. The bar shimmers while the browser downloads the game, then advances as the scene, lighting and graphics are prepared. The cover fades after the first rendered frame.
 
 Run `npm ci` and `npm run build` here after source changes. The bundle includes the JPEG textures for local file access. The entry point is `src/main.js`. Dimensions are in metres. The garden faces positive Z and the hill is to the east along positive X. Each successful `npm run build` increments the four-digit **Build** number in the lower left corner.
 

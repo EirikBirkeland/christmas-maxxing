@@ -45,42 +45,70 @@ import { advanceEvening, timeControls } from './evening.js'
 import { buildTrampoline } from './trampoline.js'
 import { gliderWings } from './gliderWings.js'
 import { cameraTour } from './tour.js'
-buildTrampoline()
-timeControls()
-contactMap()
-finish()
-bakeFirelight(scene, renderer)
-// The same reflection maps are used during both versions of Christmas.
-crib.visible = false
-captureReflections()
-crib.visible = true
-updateShadows()
-const transform = enchant(scene)
-traffic(22)
-// Share the chase’s offscreen warm-up pass with the hidden tree meshes.
-const trees = animateTrees()
-const chase = pursuit(cat)
-trees(0, 0)
-traffic(0)
+
+const loading = document.querySelector('#loading')
+const progress = document.querySelector('#progress')
+// Count completed stages, leaving the bar indeterminate during the download.
+// Give the browser a paint between expensive pieces of scene construction.
+function checkpoint(completed) {
+  progress.setAttribute('aria-valuenow', completed)
+  progress.style.setProperty('--completed', completed / 5)
+  return new Promise(requestAnimationFrame)
+}
+
+let transform, trees, chase, graphics, wings
 const pacing = framePacing()
 const loadTest = gpuTest(renderer, pacing)
-const setGeometry = geometryDetail(scene)
-const graphics = adaptiveGraphics(renderer, (detail, scale) => {
-  resizeOptics(detail)
-  setGeometry(detail)
-  snowDetail(detail, scale)
-  loadTest.configure(detail, scale)
-})
+async function start() {
+  await checkpoint(1)
+  buildTrampoline()
+  timeControls()
+  contactMap()
+  finish()
+
+  await checkpoint(2)
+  bakeFirelight(scene, renderer)
+  // The same reflection maps are used during both versions of Christmas.
+  crib.visible = false
+  captureReflections()
+  crib.visible = true
+  updateShadows()
+  transform = enchant(scene)
+
+  await checkpoint(3)
+  // Share the chase’s offscreen warm-up pass with the hidden tree meshes.
+  traffic(22)
+  trees = animateTrees()
+  chase = pursuit(cat)
+  trees(0, 0)
+  traffic(0)
+  const setGeometry = geometryDetail(scene)
+  graphics = adaptiveGraphics(renderer, (detail, scale) => {
+    resizeOptics(detail)
+    setGeometry(detail)
+    snowDetail(detail, scale)
+    loadTest.configure(detail, scale)
+  })
+  size()
+  window.addEventListener('resize', size)
+  wings = gliderWings(scene, camera)
+  enterGarden()
+
+  const now = await checkpoint(4)
+  last = now
+  idle.activity(now)
+  frame(now)
+  await checkpoint(5)
+  loading.dispatchEvent(new Event('ready'))
+  renderer.setAnimationLoop(frame)
+}
 function size() {
   graphics.resize()
   camera.aspect = Math.max(1, innerWidth) / Math.max(1, innerHeight)
   camera.updateProjectionMatrix()
 }
-size()
-window.addEventListener('resize', size)
 const glide = cameraGlide()
 const jump = verticalJump()
-const wings = gliderWings(scene, camera)
 const altitude = document.querySelector('#altitude')
 const metres = altitude.querySelector('output')
 const deploy = document.querySelector('#wings')
@@ -290,7 +318,6 @@ canvas.onpointerup = canvas.onpointercancel = (e) => {
 }
 if (navigator.maxTouchPoints) deploy.textContent = 'Åpne vingene'
 let simulation = 0
-enterGarden()
 let last = performance.now()
 const idle = idleClock(last)
 const tour = cameraTour((paused) => {
@@ -326,7 +353,7 @@ function draw() {
   expose()
 }
 // Three uses requestAnimationFrame, paced by the browser's display refresh.
-renderer.setAnimationLoop((now) => {
+function frame(now) {
   if (document.hidden || !pacing.due(now, graphics.gpuMs)) return
   const frameMs = now - last
   const dt = Math.max(0, Math.min(0.08, frameMs / 1000))
@@ -380,4 +407,6 @@ renderer.setAnimationLoop((now) => {
   chimney(simulation)
   loadTest.update(frameMs, graphics.gpuMs)
   graphics.frame(frameMs, draw)
-})
+}
+
+start().catch((error) => window.reportError(error))
